@@ -129,12 +129,36 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .modal .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;line-height:1.9}
 @media(max-width:820px){
-  .layout{grid-template-columns:1fr}
+  .wrap{padding:10px 10px calc(18px + env(safe-area-inset-bottom))}
+  header.top{padding:2px 2px 10px}
+  .logo{width:40px;height:40px;border-radius:12px;font-size:23px}
+  .brand{gap:9px}
+  .brand h1{font-size:18px}
+  .brand p{display:none}
+  .pill{padding:7px 11px;font-size:13px}
+  .layout{grid-template-columns:1fr;gap:12px}
   .stats{grid-template-columns:repeat(2,1fr)}
-  .hero{padding:22px 18px}
-  .brand h1{font-size:20px}
-  .keyboard{grid-template-columns:repeat(7,1fr)}
-  .key{font-size:17px;padding:10px 0}
+  .hero{padding:20px 16px}
+  .levels{grid-template-columns:repeat(2,1fr);gap:10px}
+  .level{padding:13px}
+  .game-head{margin-bottom:8px;gap:8px}
+  .game-head h2{font-size:17px}
+  .game-head .btn{padding:8px 12px;font-size:13px}
+  .hud{gap:6px}
+  .hud .pill{padding:5px 9px;font-size:12px}
+  .progress{height:7px;margin:2px 0 10px}
+  .panel{padding:12px;border-radius:20px}
+  .board{gap:4px;margin:2px auto}
+  .cell{border-radius:9px;font-size:clamp(17px,5vw,23px)}
+  .cell .n{font-size:9px;top:2px}
+  .clue-now{padding:10px 12px;margin-top:10px;font-size:15px;line-height:1.65;border-radius:13px}
+  .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .tools .btn{padding:9px 2px;font-size:12.5px;border-radius:11px}
+  .keyboard{grid-template-columns:repeat(9,1fr);gap:5px;margin-top:10px}
+  .key{font-size:16px;padding:8px 0;border-radius:9px}
+  .key.wide{font-size:12.5px}
+  .clue{padding:8px 4px;font-size:15px}
+  footer{margin-top:18px;font-size:12px}
 }
 </style>
 </head>
@@ -188,8 +212,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;line-
         <div class="clue-now" id="clueNow"></div>
         <div class="tools">
           <button class="btn teal" id="checkBtn">✓ تحقق</button>
-          <button class="btn" id="hintBtn">💡 تلميح حرف (−15)</button>
-          <button class="btn" id="revealBtn">🔓 كشف كلمة (−40)</button>
+          <button class="btn" id="hintBtn">💡 تلميح −15</button>
+          <button class="btn" id="revealBtn">🔓 كشف −40</button>
           <button class="btn" id="clearBtn">مسح</button>
         </div>
         <div class="keyboard" id="keyboard"></div>
@@ -383,8 +407,9 @@ function startLevel(idx){
 function cellEl(r,c){ return document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`); }
 function buildBoard(){
   const board=$("board");
-  const size=Math.min(440,window.innerWidth-70);
-  const cellPx=Math.floor(size/Math.max(G.lv.w,G.lv.h));
+  const availW=Math.min(440,(board.parentElement?board.parentElement.clientWidth:window.innerWidth)-24);
+  const maxBoardH=window.innerHeight*(window.innerWidth<=820?0.34:0.55);
+  const cellPx=Math.max(30,Math.floor(Math.min(availW/G.lv.w,maxBoardH/G.lv.h,64)));
   board.style.gridTemplateColumns=`repeat(${G.lv.w},${cellPx}px)`;
   board.innerHTML="";
   for(let r=0;r<G.lv.h;r++) for(let c=0;c<G.lv.w;c++){
